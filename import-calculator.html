@@ -1,0 +1,807 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Предварительный расчёт импорта из Китая — ВЭД БОКС</title>
+<meta name="description" content="Калькулятор импорта: подбор кода ТН ВЭД, таможенные платежи, логистика и юнит-экономика до полки маркетплейса. Предварительный расчёт от агентства ВЭД БОКС.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#F7F8FA; --surface:#FFFFFF; --border:#E3E6EC;
+    --text:#16202E; --muted:#5C6673;
+    --accent:#1B4BBF; --accent-soft:#EBF0FB; --accent-hover:#16409F;
+    --good:#1E7A3C; --good-soft:#EAF5EE;
+    --warn:#B45309; --warn-soft:#FDF3E3;
+    --radius:12px;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--bg); color:var(--text);
+    font-family:'Inter',system-ui,-apple-system,sans-serif;
+    font-size:16px; line-height:1.5;
+  }
+  .wrap{max-width:1140px;margin:0 auto;padding:20px 16px 80px}
+
+  /* ---------- шапка ---------- */
+  header{padding:4px 0 20px}
+  .topbar{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;
+    padding:12px 16px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius)}
+  .logo{display:flex;align-items:center;gap:10px;font-weight:700;font-size:17px;letter-spacing:.02em}
+  .logo .box{
+    width:34px;height:34px;border-radius:8px;background:var(--accent);color:#fff;
+    display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:700;
+  }
+  .logo small{display:block;font-size:11px;font-weight:400;color:var(--muted);letter-spacing:0}
+  .contacts{display:flex;gap:16px;font-size:14px;font-weight:500}
+  .contacts a{color:var(--accent);text-decoration:none}
+  .contacts a:hover{text-decoration:underline}
+
+  h1{font-size:26px;font-weight:700;letter-spacing:-.01em;margin:24px 0 6px;text-wrap:balance}
+  .lead{color:var(--muted);font-size:15px;margin:0 0 16px;max-width:60ch}
+
+  .disclaimer{
+    display:flex;gap:10px;align-items:flex-start;
+    background:var(--warn-soft);border:1px solid #F0DDBB;border-radius:10px;
+    padding:10px 14px;font-size:13px;color:#7A4A0F;margin-bottom:20px;
+  }
+  .disclaimer svg{flex:none;margin-top:1px}
+
+  /* ---------- каркас ---------- */
+  .grid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:24px;align-items:start}
+  @media (max-width:920px){.grid{grid-template-columns:1fr}}
+
+  .panel{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:20px}
+  .panel + .panel{margin-top:16px}
+  .panel h2{font-size:16px;font-weight:600;margin:0 0 4px}
+  .panel .sub{color:var(--muted);font-size:13px;margin:0 0 16px}
+
+  /* ---------- поля ---------- */
+  .field{margin-bottom:14px}
+  .field label{display:block;font-size:13px;font-weight:500;margin-bottom:4px}
+  .field .hint{font-size:12px;color:var(--muted);margin-top:3px}
+  input[type=number],input[type=text],input[type=tel],input[type=email],select,textarea{
+    width:100%;padding:9px 12px;font:inherit;font-size:15px;
+    border:1px solid var(--border);border-radius:8px;background:var(--surface);color:var(--text);
+    transition:border-color .15s ease-out, box-shadow .15s ease-out;
+  }
+  input:hover,select:hover,textarea:hover{border-color:#C6CCD6}
+  input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible,a:focus-visible{
+    outline:2px solid var(--accent);outline-offset:2px;border-color:var(--accent);
+  }
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  @media (max-width:420px){.row2{grid-template-columns:1fr}}
+
+  .seg{display:flex;gap:6px;flex-wrap:wrap}
+  .seg button{
+    padding:7px 14px;border:1px solid var(--border);border-radius:999px;
+    background:var(--surface);color:var(--text);font:inherit;font-size:14px;font-weight:500;
+    cursor:pointer;transition:background .15s ease-out,transform .15s ease-out;
+  }
+  .seg button:hover{background:#F1F3F7}
+  .seg button:active{transform:scale(.97)}
+  .seg button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:#fff}
+
+  .switch{display:flex;align-items:center;gap:10px;padding:4px 0;cursor:pointer}
+  .switch input{width:18px;height:18px;accent-color:var(--accent)}
+
+  .rate-note{font-size:12px;color:var(--muted);margin-top:4px}
+  .rate-note.ok{color:var(--good)}
+
+  /* ---------- результаты ---------- */
+  .money{font-variant-numeric:tabular-nums}
+  .line{display:flex;justify-content:space-between;gap:16px;padding:7px 0;border-bottom:1px dashed var(--border);font-size:14px}
+  .line:last-of-type{border-bottom:none}
+  .line .k{color:var(--muted)}
+  .line .v{font-weight:600;white-space:nowrap}
+  .line .v small{font-weight:400;color:var(--muted)}
+
+  h3.step{font-size:12px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);margin:20px 0 4px}
+  h3.step:first-of-type{margin-top:0}
+
+  .total{display:flex;justify-content:space-between;align-items:baseline;gap:16px;
+    background:var(--accent-soft);border-radius:10px;padding:12px 14px;margin-top:12px}
+  .total .k{font-size:14px;font-weight:600}
+  .total .v{font-size:20px;font-weight:700;color:var(--accent)}
+  .total.alt{background:#F1F3F7}
+  .total.alt .k{color:var(--muted);font-weight:500}
+  .total.alt .v{color:var(--text);font-size:18px}
+  .total.good{background:var(--good-soft)}
+  .total.good .k,.total.good .v{color:var(--good)}
+
+  .hero-num{font-size:34px;font-weight:700;letter-spacing:-.02em;line-height:1.1}
+  .hero-sub{font-size:13px;color:var(--muted)}
+  .badge{display:inline-block;border-radius:999px;padding:4px 12px;font-size:13px;font-weight:600}
+  .badge.good{background:var(--good-soft);color:var(--good)}
+  .badge.warn{background:var(--warn-soft);color:var(--warn)}
+
+  .actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+  .btn{
+    display:inline-flex;align-items:center;gap:8px;padding:11px 18px;border-radius:10px;
+    font:inherit;font-size:15px;font-weight:600;cursor:pointer;border:1px solid transparent;
+    transition:background .15s ease-out,transform .15s ease-out,box-shadow .15s ease-out;
+  }
+  .btn-primary{background:var(--accent);color:#fff}
+  .btn-primary:hover{background:var(--accent-hover)}
+  .btn-primary:active{transform:scale(.98)}
+  .btn-ghost{background:var(--surface);color:var(--accent);border-color:var(--border)}
+  .btn-ghost:hover{background:var(--accent-soft)}
+  .btn-ghost:active{transform:scale(.98)}
+
+  .copied{font-size:13px;color:var(--good);align-self:center;opacity:0;transition:opacity .2s ease-out}
+  .copied.show{opacity:1}
+
+  /* ---------- заявка ---------- */
+  .lead-form{margin-top:24px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:24px}
+  .lead-form h2{font-size:20px;margin:0 0 4px}
+  .lead-form .sub{color:var(--muted);font-size:14px;margin:0 0 16px}
+  .lead-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  @media (max-width:640px){.lead-grid{grid-template-columns:1fr}}
+  .lead-grid .full{grid-column:1/-1}
+  .form-error{color:var(--warn);font-size:13px;margin-top:8px;display:none}
+  .form-error.show{display:block}
+
+  .note{font-size:12px;color:var(--muted);border-top:1px solid var(--border);margin-top:18px;padding-top:12px}
+
+  footer{margin-top:32px;padding-top:16px;border-top:1px solid var(--border);
+    color:var(--muted);font-size:13px;display:flex;gap:16px;flex-wrap:wrap;justify-content:space-between}
+  footer a{color:var(--accent);text-decoration:none}
+  footer a:hover{text-decoration:underline}
+
+  /* ---------- печать ---------- */
+  @media print{
+    body{background:#fff}
+    .topbar,.disclaimer,.seg,.lead-form,footer,.actions,.copied{display:none !important}
+    .grid{display:block}
+    .panel{border:none;padding:8px 0;page-break-inside:avoid}
+    .hero-num{font-size:26px}
+    h1{margin-top:0}
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    *{transition:none !important}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="topbar">
+      <div class="logo">
+        <span class="box" aria-hidden="true">ВЭД</span>
+        <span>ВЭД БОКС<small>агентство внешнеэкономической деятельности</small></span>
+      </div>
+      <div class="contacts">
+        <a href="tel:88003507009">8 800 350 7009</a>
+        <a href="mailto:info@vedbox.ru">info@vedbox.ru</a>
+      </div>
+    </div>
+    <h1>Предварительный расчёт импорта</h1>
+    <p class="lead">Заполните параметры груза — получите ориентир по таможенным платежам, логистике и марже до полки маркетплейса. Точный расчёт подготовит декларант ВЭД БОКС.</p>
+    <div class="disclaimer">
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 1.5 15 14H1L8 1.5Z" stroke="#B45309" stroke-width="1.4" fill="none"/><path d="M8 6v3.2" stroke="#B45309" stroke-width="1.4" stroke-linecap="round"/><circle cx="8" cy="11.6" r=".8" fill="#B45309"/></svg>
+      <span>Расчёт предварительный: ставки пошлин, НДС и тарифы фрахта могут отличаться от ваших условий поставки и изменяться регулятором. Итоговые цифры подтверждает декларант ВЭД БОКС до подписания договора.</span>
+    </div>
+  </header>
+
+  <div class="grid">
+
+    <!-- ================= ВВОД ================= -->
+    <div>
+      <section class="panel" aria-labelledby="t1">
+        <h2 id="t1">Товар</h2>
+        <p class="sub">Что везём и на чём зарабатываем</p>
+
+        <div class="field">
+          <label for="f-name">Название товара</label>
+          <input type="text" id="f-name" autocomplete="off" placeholder="Например: футболки оверсайз">
+        </div>
+
+        <div class="field">
+          <label for="f-cat">Категория (код ТН ВЭД)</label>
+          <select id="f-cat" aria-describedby="cat-hint"></select>
+          <p class="hint" id="cat-hint"></p>
+        </div>
+
+        <div class="row2">
+          <div class="field">
+            <label for="f-units">Единиц в партии</label>
+            <input type="number" id="f-units" min="1" inputmode="numeric" value="500">
+          </div>
+          <div class="field">
+            <label for="f-unitweight">Вес единицы, кг</label>
+            <input type="number" id="f-unitweight" min="0.001" step="0.01" inputmode="decimal" value="0.25">
+          </div>
+        </div>
+
+        <div class="row2">
+          <div class="field">
+            <label for="f-price-cny">Стоимость партии, ¥</label>
+            <input type="number" id="f-price-cny" min="0" inputmode="numeric" value="9000">
+            <p class="hint">закупка у поставщика</p>
+          </div>
+          <div class="field">
+            <label for="f-cny">Курс ¥ → ₽</label>
+            <input type="number" id="f-cny" min="0.01" step="0.01" inputmode="decimal" value="11.20">
+            <p class="rate-note" id="rate-note">курс ЦБ можно подтянуть автоматически</p>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="f-retail">Цена продажи на маркетплейсе, ₽/шт</label>
+          <input type="number" id="f-retail" min="0" inputmode="numeric" value="1490">
+        </div>
+      </section>
+
+      <section class="panel" aria-labelledby="t2">
+        <h2 id="t2">Логистика и оформление</h2>
+        <p class="sub">Тарифы ориентировочные, зависят от сезона и маршрута</p>
+
+        <div class="field">
+          <label>Способ доставки</label>
+          <div class="seg" role="group" aria-label="Способ доставки" id="f-transport"></div>
+        </div>
+
+        <div class="row2">
+          <div class="field">
+            <label for="f-freight">Тариф доставки, $/кг</label>
+            <input type="number" id="f-freight" min="0.1" step="0.1" inputmode="decimal" value="2.8">
+            <p class="hint">обновляется при выборе способа</p>
+          </div>
+          <div class="field">
+            <label for="f-usd">Курс $ → ₽</label>
+            <input type="number" id="f-usd" min="0.01" step="0.01" inputmode="decimal" value="90">
+          </div>
+        </div>
+
+        <div class="row2">
+          <div class="field">
+            <label for="f-insurance">Страховка груза, % от стоимости</label>
+            <input type="number" id="f-insurance" min="0" max="5" step="0.1" inputmode="decimal" value="0.3">
+          </div>
+          <div class="field">
+            <label for="f-rfdelivery">Доставка по РФ до склада, ₽/кг</label>
+            <input type="number" id="f-rfdelivery" min="0" step="1" inputmode="numeric" value="45">
+          </div>
+        </div>
+
+        <label class="switch">
+          <input type="checkbox" id="f-cert" checked>
+          <span>Оформить разрешительный документ (сертификат/декларация) в этой партии</span>
+        </label>
+
+        <label class="switch" id="marking-row">
+          <input type="checkbox" id="f-marking">
+          <span>Маркировка «Честный знак» (DataMatrix)</span>
+        </label>
+        <p class="hint" id="marking-hint"></p>
+      </section>
+
+      <section class="panel" aria-labelledby="t3">
+        <h2 id="t3">Экономика на полке</h2>
+        <p class="sub">Расходы маркетплейса на единицу</p>
+
+        <div class="row2">
+          <div class="field">
+            <label for="f-commission">Комиссия категории, %</label>
+            <input type="number" id="f-commission" min="0" max="60" step="0.5" inputmode="decimal" value="19">
+          </div>
+          <div class="field">
+            <label for="f-mpllog">Логистика МП + приёмка, ₽/шт</label>
+            <input type="number" id="f-mpllog" min="0" step="1" inputmode="numeric" value="110">
+          </div>
+        </div>
+        <div class="row2">
+          <div class="field">
+            <label for="f-ads">Реклама (ДРР), %</label>
+            <input type="number" id="f-ads" min="0" max="100" step="0.5" inputmode="decimal" value="12">
+          </div>
+          <div class="field">
+            <label for="f-tax">Налог УСН, % от выручки</label>
+            <input type="number" id="f-tax" min="0" max="20" step="0.5" inputmode="decimal" value="7">
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- ================= РАСЧЁТ ================= -->
+    <div>
+      <section class="panel" aria-labelledby="t4" aria-live="polite">
+        <h2 id="t4">Итог по единице товара</h2>
+        <p class="sub" id="hero-sub"></p>
+        <div class="hero-num money" id="hero-margin">—</div>
+        <p class="hero-sub" id="hero-margin-note"></p>
+        <div style="margin-top:12px" id="hero-verdict"></div>
+      </section>
+
+      <section class="panel" aria-labelledby="t5" aria-live="polite">
+        <h2 id="t5">Себестоимость: от склада поставщика до склада РФ</h2>
+        <p class="sub">Всё на единицу товара, ₽</p>
+
+        <h3 class="step">Товар и фрахт</h3>
+        <div id="l-goods"></div>
+
+        <h3 class="step">Таможня</h3>
+        <div id="l-customs"></div>
+
+        <h3 class="step">Логистика и документы</h3>
+        <div id="l-extra"></div>
+
+        <div class="total"><span class="k">Себестоимость до полки</span><span class="v money" id="t-landed">—</span></div>
+        <div class="total alt">
+          <span class="k">Вложения в партию</span>
+          <span class="v money" id="t-batch">—</span>
+        </div>
+      </section>
+
+      <section class="panel" aria-labelledby="t6" aria-live="polite">
+        <h2 id="t6">Продажа на маркетплейсе</h2>
+        <p class="sub">Где уходят деньги с розничной цены</p>
+        <div id="l-sale"></div>
+        <div class="total"><span class="k">Прибыль на единицу</span><span class="v money" id="t-profit">—</span></div>
+        <div class="total good">
+          <span class="k">Прибыль на всю партию (при полной продаже)</span>
+          <span class="v money" id="t-batchprofit">—</span>
+        </div>
+      </section>
+
+      <div class="actions">
+        <button type="button" class="btn btn-ghost" id="b-copy">Скопировать ссылку на расчёт</button>
+        <button type="button" class="btn btn-ghost" id="b-print">Сохранить в PDF / печать</button>
+        <span class="copied" id="copied" role="status">Ссылка скопирована</span>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ================= ЗАЯВКА ================= -->
+  <section class="lead-form" aria-labelledby="t7">
+    <h2 id="t7">Получить точный расчёт</h2>
+    <p class="sub">Отправим коммерческое предложение с реальными ставками по вашему грузу. Средний срок — один рабочий день.</p>
+    <form id="lead" novalidate>
+      <div class="lead-grid">
+        <div class="field">
+          <label for="l-name">Имя</label>
+          <input type="text" id="l-name" autocomplete="name" required>
+        </div>
+        <div class="field">
+          <label for="l-phone">Телефон</label>
+          <input type="tel" id="l-phone" autocomplete="tel" required placeholder="+7 ___ ___-__-__">
+        </div>
+        <div class="field full">
+          <label for="l-email">Почта</label>
+          <input type="email" id="l-email" autocomplete="email" placeholder="для отправки КП">
+        </div>
+        <div class="field full">
+          <label for="l-comment">Комментарий</label>
+          <textarea id="l-comment" rows="3" placeholder="Особенности груза: температурный режим, хрупкость, сроки"></textarea>
+        </div>
+      </div>
+      <div class="form-error" id="form-error">Заполните имя и телефон — без них мы не сможем отправить расчёт.</div>
+      <button type="submit" class="btn btn-primary">Отправить заявку с расчётом</button>
+      <p class="hint" style="margin-top:10px">Заявка уйдёт на sales_department@vedbox.ru. Нажимая кнопку, вы соглашаетесь с политикой конфиденциальности.</p>
+    </form>
+  </section>
+
+  <div class="panel">
+    <div class="note">
+      Данный расчёт носит информационный характер и не является публичной офертой. Ставки кодов ТН ВЭД, сборы и тарифы задаются в конфигурации калькулятора и актуализируются декларантом ВЭД БОКС. Финальная стоимость фиксируется в агентском договоре и поручении.
+    </div>
+  </div>
+
+  <footer>
+    <span>© ВЭД БОКС — полноценный отдел ВЭД на аутсорсе</span>
+    <span>
+      <a href="https://vedbox.ru">vedbox.ru</a> ·
+      <a href="mailto:sales_department@vedbox.ru">sales_department@vedbox.ru</a>
+    </span>
+  </footer>
+</div>
+
+<script>
+(function(){
+  'use strict';
+
+  /* ============================================================
+     КОНФИГУРАЦИЯ — правится декларантом ВЭД БОКС
+     Ставки предварительно актуализированы на декабрь 2026.
+     ============================================================ */
+  var CONFIG = {
+    mailto:'sales_department@vedbox.ru',
+    defaultCNY:11.20,
+    defaultUSD:90,
+    acqPercent:1.5,             /* эквайринг МП */
+    markingPerUnit:5,           /* ₽ за код DataMatrix (услуга агентства) */
+    markingSetup:3000,          /* выпуск карточек / регистрация */
+    borderFreightShare:0.55,    /* доля фрахта до границы РФ (входит в таможенную стоимость) */
+    certOptional:true
+  };
+
+  var CODES = [
+    {code:'6109 10', name:'Футболки трикотажные', duty:10, vat:20, marking:true,
+     cert:'Декларация соответствия ТР ТС 017 (одежда)', certCost:15000, commission:19,
+     tip:'Одежда подлежит маркировке «Честный знак»; ставка зависит от состава ткани'},
+    {code:'6104', name:'Одежда трикотажная прочая', duty:10, vat:20, marking:true,
+     cert:'Декларация соответствия ТР ТС 017 (одежда)', certCost:15000, commission:19,
+     tip:'Маркировка «Честный знак» обязательна; уточните состав ткани у декларанта'},
+    {code:'6404 19', name:'Обувь текстильная', duty:10, vat:20, marking:true,
+     cert:'Декларация соответствия ТР ТС 017 (обувь)', certCost:18000, commission:21,
+     tip:'Обувь маркируется «Честным знаком»; материал верха влияет на ставку'},
+    {code:'8518 30', name:'Наушники и гарнитуры', duty:5, vat:20, marking:false,
+     cert:'Декларация соответствия ТР ТС 004/020', certCost:12000, commission:10,
+     tip:'Низкая комиссия МП, повышенные требования к электробезопасности'},
+    {code:'9503 00', name:'Игрушки', duty:5, vat:10, marking:false,
+     cert:'Сертификат соответствия ТР ТС 008', certCost:25000, commission:21,
+     tip:'Детская категория: сертификат дороже декларации, НДС сниженный'},
+    {code:'3304 99', name:'Косметика декоративная', duty:5, vat:20, marking:false,
+     cert:'Декларация соответствия ТР ТС 009', certCost:18000, commission:15,
+     tip:'Для духов и туалетной воды дополнительно нужна маркировка «Честный знак»'},
+    {code:'3303 00', name:'Духи и туалетная вода', duty:5, vat:20, marking:true,
+     cert:'Декларация соответствия ТР ТС 009', certCost:18000, commission:15,
+     tip:'Парфюмерия подлежит маркировке «Честный знак»'},
+    {code:'3924 10', name:'Посуда из пластмассы', duty:10, vat:20, marking:false,
+     cert:'Декларация соответствия ТР ТС 005 / ЕАЭС 037', certCost:12000, commission:15,
+     tip:'Контакт с пищей — отдельные требования к материалу'},
+    {code:'8509 40', name:'Мелкая бытовая техника', duty:5, vat:20, marking:false,
+     cert:'Сертификат соответствия ТР ТС 004/020', certCost:20000, commission:12,
+     tip:'Для техники обычно нужен именно сертификат, не декларация'},
+    {code:'8471 30', name:'Ноутбуки и вычислительная техника', duty:0, vat:20, marking:false,
+     cert:'Декларация соответствия ТР ТС 004/020', certCost:12000, commission:7,
+     tip:'Нулевая пошлина по большинству позиций; низкая комиссия МП'},
+    {code:'4202 12', name:'Сумки и чемоданы', duty:10, vat:20, marking:false,
+     cert:'Декларация соответствия ТР ТС 017', certCost:15000, commission:17,
+     tip:'Кожаные и искусственные материалы оцениваются разными позициями'},
+    {code:'7326 90', name:'Изделия из металла прочие', duty:10, vat:20, marking:false,
+     cert:'Отказное письмо или декларация по факту', certCost:8000, commission:13,
+     tip:'Широкая группа: финальный код подбирает декларант по описанию'}
+  ];
+
+  var TRANSPORTS = [
+    {id:'air',  name:'Авиа', perKgUSD:6.5, note:'самая быстрая, самая дорогая'},
+    {id:'auto', name:'Авто', perKgUSD:2.8, note:'оптимум по цене и скорости'},
+    {id:'rail', name:'ЖД',   perKgUSD:1.9, note:'дольше, дешевле авто'},
+    {id:'sea',  name:'Море', perKgUSD:1.2, note:'самая дешёвая, самая долгая'}
+  ];
+
+  /* демо-шкала сборов за таможенное оформление (приближение реальной) */
+  function clearingFee(v){
+    if(v<=200000) return 775;
+    if(v<=450000) return 1550;
+    if(v<=1200000) return 3100;
+    if(v<=2700000) return 8530;
+    if(v<=4200000) return 12000;
+    if(v<=5200000) return 15500;
+    if(v<=7000000) return 20000;
+    if(v<=9000000) return 25000;
+    return 30000;
+  }
+
+  /* ============================================================
+     DOM
+     ============================================================ */
+  var $ = function(id){return document.getElementById(id)};
+  var el = {
+    name:$('f-name'), cat:$('f-cat'), units:$('f-units'), unitW:$('f-unitweight'),
+    priceCNY:$('f-price-cny'), cny:$('f-cny'), retail:$('f-retail'),
+    freight:$('f-freight'), usd:$('f-usd'),
+    insurance:$('f-insurance'), rfdelivery:$('f-rfdelivery'),
+    cert:$('f-cert'), marking:$('f-marking'), markingRow:$('marking-row'), markingHint:$('marking-hint'),
+    commission:$('f-commission'), mpllog:$('f-mpllog'), ads:$('f-ads'), tax:$('f-tax'),
+    transportBox:$('f-transport'), rateNote:$('rate-note'),
+    heroSub:$('hero-sub'), heroMargin:$('hero-margin'), heroMarginNote:$('hero-margin-note'),
+    heroVerdict:$('hero-verdict'),
+    lGoods:$('l-goods'), lCustoms:$('l-customs'), lExtra:$('l-extra'), lSale:$('l-sale'),
+    tLanded:$('t-landed'), tBatch:$('t-batch'), tProfit:$('t-profit'), tBatchProfit:$('t-batchprofit'),
+    lead:$('lead'), lName:$('l-name'), lPhone:$('l-phone'), lEmail:$('l-email'), lComment:$('l-comment'),
+    formError:$('form-error'), copied:$('copied')
+  };
+
+  var fmt0 = new Intl.NumberFormat('ru-RU',{maximumFractionDigits:0});
+  var fmt2 = new Intl.NumberFormat('ru-RU',{maximumFractionDigits:2});
+  var rub  = function(x){return fmt0.format(Math.round(x)) + ' ₽'};
+  var pct  = function(x){return fmt2.format(x) + '%'};
+
+  var transport = 'auto';
+
+  /* ---------- сборка селекта и сегмента ---------- */
+  CODES.forEach(function(c,i){
+    var o = document.createElement('option');
+    o.value = i; o.textContent = c.code + ' · ' + c.name;
+    el.cat.appendChild(o);
+  });
+
+  TRANSPORTS.forEach(function(t){
+    var b = document.createElement('button');
+    b.type='button'; b.textContent = t.name; b.dataset.t = t.id; b.title = t.note;
+    b.setAttribute('aria-pressed', t.id===transport ? 'true':'false');
+    b.addEventListener('click', function(){
+      transport = t.id;
+      el.freight.value = t.perKgUSD;
+      el.transportBox.querySelectorAll('button').forEach(function(x){
+        x.setAttribute('aria-pressed', x===b ? 'true':'false');
+      });
+      syncURL(); calc();
+    });
+    el.transportBox.appendChild(b);
+  });
+
+  /* ============================================================
+     URL-состояние: расчёт можно шарить ссылкой
+     ============================================================ */
+  var FIELDS = ['name','cat','units','unitW','priceCNY','cny','retail','transport','freight','usd',
+                'insurance','rfdelivery','cert','marking','commission','mpllog','ads','tax'];
+
+  function state(){
+    var s = {
+      name: el.name.value,
+      cat: el.cat.value,
+      units: el.units.value,
+      unitW: el.unitW.value,
+      priceCNY: el.priceCNY.value,
+      cny: el.cny.value,
+      retail: el.retail.value,
+      transport: transport,
+      freight: el.freight.value,
+      usd: el.usd.value,
+      insurance: el.insurance.value,
+      rfdelivery: el.rfdelivery.value,
+      cert: el.cert.checked ? '1':'0',
+      marking: el.marking.checked ? '1':'0',
+      commission: el.commission.value,
+      mpllog: el.mpllog.value,
+      ads: el.ads.value,
+      tax: el.tax.value
+    };
+    return s;
+  }
+
+  function syncURL(){
+    var p = new URLSearchParams(state());
+    var url = location.origin + location.pathname + '?' + p.toString();
+    history.replaceState(null,'',url);
+  }
+
+  function loadFromURL(){
+    var p = new URLSearchParams(location.search);
+    if(!p.toString()) return false;
+    var num = function(key,def){var v=parseFloat(p.get(key)); return isNaN(v)?def:v};
+    el.name.value = p.get('name') || '';
+    var ci = parseInt(p.get('cat'),10); if(!isNaN(ci) && CODES[ci]) el.cat.value = ci;
+    el.units.value = num('units',500);
+    el.unitW.value = num('unitW',0.25);
+    el.priceCNY.value = num('priceCNY',9000);
+    el.cny.value = num('cny',CONFIG.defaultCNY);
+    el.retail.value = num('retail',1490);
+    transport = p.get('transport') || 'auto';
+    if(!TRANSPORTS.some(function(t){return t.id===transport})) transport='auto';
+    el.freight.value = p.get('freight') || TRANSPORTS.filter(function(t){return t.id===transport})[0].perKgUSD;
+    el.usd.value = num('usd',CONFIG.defaultUSD);
+    el.insurance.value = num('insurance',0.3);
+    el.rfdelivery.value = num('rfdelivery',45);
+    el.cert.checked = p.get('cert')!=='0';
+    el.marking.checked = p.get('marking')==='1';
+    el.commission.value = num('commission',19);
+    el.mpllog.value = num('mpllog',110);
+    el.ads.value = num('ads',12);
+    el.tax.value = num('tax',7);
+    el.transportBox.querySelectorAll('button').forEach(function(x){
+      x.setAttribute('aria-pressed', x.dataset.t===transport ? 'true':'false');
+    });
+    return true;
+  }
+
+  /* ============================================================
+     Курсы ЦБ (с фолбэком на ручные значения)
+     ============================================================ */
+  function fetchRates(){
+    if(location.protocol==='file:') return; /* офлайн — работают ручные значения */
+    fetch('https://www.cbr-xml-daily.ru/daily_json.js')
+      .then(function(r){ if(!r.ok) throw new Error('http'); return r.json(); })
+      .then(function(data){
+        if(data && data.Valute && data.Valute.CNY && data.Valute.USD){
+          var date = new Date(data.Date);
+          el.cny.value = (data.Valute.CNY.Value / data.Valute.CNY.Nominal).toFixed(2);
+          el.usd.value = (data.Valute.USD.Value / data.Valute.USD.Nominal).toFixed(2);
+          el.rateNote.textContent = 'курсы ЦБ на ' + date.toLocaleDateString('ru-RU');
+          el.rateNote.classList.add('ok');
+          el.rateNote.dataset.fetched = '1';
+          calc();
+        }
+      })
+      .catch(function(){ /* фолбэк: ручные значения остаются */ });
+  }
+
+  /* ============================================================
+     РАСЧЁТ
+     ============================================================ */
+  function line(k,v,suffix){
+    return '<div class="line"><span class="k">'+k+'</span><span class="v money">'+v+(suffix?' <small>'+suffix+'</small>':'')+'</span></div>';
+  }
+
+  function calc(){
+    var c = CODES[+el.cat.value];
+    el.markingHint.textContent = c.marking ? 'Для этой категории маркировка обязательна' : 'Для этой категории маркировка не требуется';
+    el.markingRow.style.opacity = c.marking ? '1' : '.55';
+    if(!el.marking.dataset.user) el.marking.checked = c.marking;
+
+    var units   = Math.max(1, +el.units.value || 1);
+    var unitW   = Math.max(0.001, +el.unitW.value || 0.001);
+    var batchKg = units * unitW;
+    var batchCNY= Math.max(0, +el.priceCNY.value || 0);
+    var cny     = Math.max(0.01, +el.cny.value || CONFIG.defaultCNY);
+    var usd     = Math.max(0.01, +el.usd.value || CONFIG.defaultUSD);
+    var retail  = Math.max(0, +el.retail.value || 0);
+    var freightPerKg = Math.max(0, +el.freight.value || 0);
+
+    var goodsRUB = batchCNY * cny;
+    var freightRUB = batchKg * freightPerKg * usd;
+    var freightBorder = freightRUB * CONFIG.borderFreightShare; /* до границы — в таможенную стоимость */
+    var rfDeliveryPerKg = Math.max(0, +el.rfdelivery.value || 0);
+    var rfDelivery = batchKg * rfDeliveryPerKg;
+
+    var customsValue = goodsRUB + freightBorder;
+    var duty = customsValue * c.duty/100;
+    var fee = clearingFee(customsValue);
+    var vat = (customsValue + duty + fee) * c.vat/100;
+    var customsTotal = duty + fee + vat;
+
+    var insPct = Math.min(5, Math.max(0, +el.insurance.value || 0));
+    var insurance = goodsRUB * insPct/100;
+
+    var certCost = el.cert.checked ? c.certCost : 0;
+    var markingOn = el.marking.checked;
+    var markingCost = markingOn ? units*CONFIG.markingPerUnit + CONFIG.markingSetup : 0;
+
+    var batchLanded = goodsRUB + freightRUB + customsTotal + insurance + certCost + markingCost + rfDelivery;
+    var landedPerUnit = batchLanded/units;
+
+    var commission = Math.min(60, Math.max(0, +el.commission.value || 0));
+    var mpllog = Math.max(0, +el.mpllog.value || 0);
+    var ads = Math.min(100, Math.max(0, +el.ads.value || 0));
+    var tax = Math.min(20, Math.max(0, +el.tax.value || 0));
+
+    var commissionRUB = retail*commission/100;
+    var adsRUB = retail*ads/100;
+    var taxRUB = retail*tax/100;
+    var acqRUB = retail*CONFIG.acqPercent/100;
+    var profit = retail - landedPerUnit - commissionRUB - mpllog - adsRUB - taxRUB - acqRUB;
+    var marginPct = retail>0 ? profit/retail*100 : 0;
+    var roi = batchLanded>0 ? profit*units/batchLanded*100 : 0;
+
+    /* ---------- вывод ---------- */
+    $('cat-hint').textContent = c.tip;
+
+    el.heroSub.textContent = (el.name.value.trim()||'Без названия') + ' · ' + units + ' шт · ' + fmt2.format(batchKg) + ' кг · ' + (TRANSPORTS.filter(function(t){return t.id===transport})[0]).name.toLowerCase();
+
+    el.heroMargin.textContent = rub(profit) + ' / шт';
+    el.heroMargin.style.color = profit>=0 ? 'var(--good)' : 'var(--warn)';
+    el.heroMarginNote.textContent = 'маржа ' + pct(marginPct) + ' от розничной цены · рентабельность вложений ' + pct(roi);
+
+    el.heroVerdict.innerHTML = profit>0
+      ? (marginPct>=25
+          ? '<span class="badge good">Здоровая маржа — стоит выйти на прямой импорт</span>'
+          : '<span class="badge warn">Маржа тонкая: проверить закупочную цену, ДРР или категорию</span>')
+      : '<span class="badge warn">Расчёт уходит в минус — нужен пересмотр закупки, цены или логистики</span>';
+
+    el.lGoods.innerHTML =
+      line('Товар у поставщика', rub(goodsRUB/units), fmt0.format(batchCNY)+' ¥ партия') +
+      line('Фрахт до границы РФ', rub(freightBorder/units), fmt2.format(batchKg)+' кг · $'+fmt2.format(freightPerKg)+'/кг');
+
+    el.lCustoms.innerHTML =
+      line('Таможенная стоимость', rub(customsValue/units), 'товар + фрахт до границы') +
+      line('Пошлина '+pct(c.duty), rub(duty/units)) +
+      line('Сбор за таможенное оформление', rub(fee/units)) +
+      line('НДС '+pct(c.vat), rub(vat/units), 'возмещается после реализации');
+
+    el.lExtra.innerHTML =
+      line('Доставка по РФ до склада', rub(rfDelivery/units), fmt0.format(rfDeliveryPerKg)+' ₽/кг') +
+      line('Страховка груза', rub(insurance/units)) +
+      line(c.cert, rub(certCost/units), el.cert.checked?'на партию':'— не оформляется') +
+      line('«Честный знак»: DataMatrix + выпуск', rub(markingCost/units), markingOn?'':'— выключено');
+
+    el.lSale.innerHTML =
+      line('Цена на полке', rub(retail)) +
+      line('Себестоимость до полки', '−'+rub(landedPerUnit)) +
+      line('Комиссия маркетплейса '+pct(commission), '−'+rub(commissionRUB)) +
+      line('Логистика и приёмка МП', '−'+rub(mpllog)) +
+      line('Реклама (ДРР) '+pct(ads), '−'+rub(adsRUB)) +
+      line('Налог УСН '+pct(tax), '−'+rub(taxRUB)) +
+      line('Эквайринг '+pct(CONFIG.acqPercent), '−'+rub(acqRUB));
+
+    el.tLanded.textContent = rub(landedPerUnit);
+    el.tBatch.textContent = rub(batchLanded);
+    el.tProfit.textContent = rub(profit);
+    el.tProfit.style.color = profit>=0 ? 'var(--good)' : 'var(--warn)';
+    el.tBatchProfit.textContent = rub(profit*units);
+
+    /* комментарий в заявке — авто-вставка расчёта */
+    el.lComment.placeholder = buildSummary();
+  }
+
+  /* ============================================================
+     Текст расчёта для письма / копирования
+     ============================================================ */
+  function buildSummary(){
+    var s = state();
+    var c = CODES[+s.cat];
+    return 'Расчёт с калькулятора:\n'
+      + 'Товар: ' + (s.name||'—') + '\n'
+      + 'Код ТН ВЭД: ' + c.code + ' (' + c.name + ')\n'
+      + 'Партия: ' + s.units + ' шт · ' + (+s.unitW*s.units).toFixed(2) + ' кг\n'
+      + 'Стоимость партии: ' + fmt0.format(+s.priceCNY) + ' ¥\n'
+      + 'Доставка: ' + TRANSPORTS.filter(function(t){return t.id===s.transport})[0].name + ' ($' + s.freight + '/кг)\n'
+      + 'Цена продажи: ' + fmt0.format(+s.retail) + ' ₽/шт\n'
+      + 'Маржа по предварительному расчёту: см. калькулятор\n\n'
+      + (el.lComment.value.trim() ? 'Комментарий клиента: ' + el.lComment.value.trim() + '\n' : '');
+  }
+
+  /* ============================================================
+     События
+     ============================================================ */
+  ['f-name','f-cat','f-units','f-unitweight','f-price-cny','f-cny','f-retail','f-freight','f-usd',
+   'f-insurance','f-rfdelivery','f-cert','f-marking','f-commission','f-mpllog','f-ads','f-tax'].forEach(function(id){
+    var e = $(id);
+    e.addEventListener('input', function(){
+      if(id==='f-marking') e.dataset.user='1';
+      if(id==='f-cny' && el.rateNote.dataset.fetched) el.rateNote.dataset.fetched='';
+      syncURL(); calc();
+    });
+    e.addEventListener('change', calc);
+  });
+
+  $('b-copy').addEventListener('click', function(){
+    syncURL();
+    var url = location.href;
+    var done = function(){
+      el.copied.classList.add('show');
+      setTimeout(function(){el.copied.classList.remove('show')}, 2000);
+    };
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(url).then(done).catch(function(){fallbackCopy(url,done)});
+    } else fallbackCopy(url,done);
+  });
+  function fallbackCopy(text,done){
+    var ta = document.createElement('textarea');
+    ta.value = text; ta.style.position='fixed'; ta.style.opacity='0';
+    document.body.appendChild(ta); ta.select();
+    try{ document.execCommand('copy'); done(); }catch(e){}
+    document.body.removeChild(ta);
+  }
+
+  $('b-print').addEventListener('click', function(){ window.print(); });
+
+  el.lead.addEventListener('submit', function(ev){
+    ev.preventDefault();
+    var name = el.lName.value.trim();
+    var phone = el.lPhone.value.trim();
+    if(!name || !phone){
+      el.formError.classList.add('show');
+      (!name ? el.lName : el.lPhone).focus();
+      return;
+    }
+    el.formError.classList.remove('show');
+    var body = 'Имя: ' + name + '\nТелефон: ' + phone
+      + (el.lEmail.value.trim() ? '\nПочта: ' + el.lEmail.value.trim() : '')
+      + '\n\n' + buildSummary()
+      + '\nСсылка на расчёт: ' + location.href;
+    var href = 'mailto:' + CONFIG.mailto
+      + '?subject=' + encodeURIComponent('Расчёт импорта: ' + (el.name.value.trim()||'груз'))
+      + '&body=' + encodeURIComponent(body);
+    location.href = href;
+  });
+
+  /* ============================================================
+     Старт
+     ============================================================ */
+  loadFromURL();
+  if(new URLSearchParams(location.search).get('marking')!==null) el.marking.dataset.user='1';
+  calc();
+  fetchRates();
+})();
+</script>
+</body>
+</html>
