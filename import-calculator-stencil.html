@@ -32,7 +32,7 @@
   .brand{display:flex;align-items:center;gap:12px;text-decoration:none;color:#fff}
   .brand-mark{width:46px;height:46px;flex:0 0 auto;background:var(--rust-deep);color:#fff;border:1px solid rgba(255,255,255,.28);display:flex;align-items:center;justify-content:center;text-align:center;font:400 13px/1.05 'Bebas Neue','Arial Narrow',sans-serif;letter-spacing:.08em}
   .b-name{display:block;font:400 22px/1 'Bebas Neue','Arial Narrow',sans-serif;letter-spacing:.05em}
-  .b-sub{display:block;font:10px/1.4 'JetBrains Mono',ui-monospace,monospace;color:var(--dark-ink);letter-spacing:.02em}
+  .b-sub{display:block;font:11px/1.4 'JetBrains Mono',ui-monospace,monospace;color:var(--dark-ink);letter-spacing:.02em}
   .cont-plate{display:flex;flex-direction:column;gap:4px}
   .cont-label{font:700 11px/1 'JetBrains Mono',ui-monospace,monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--dark-ink)}
   .cont-no{display:inline-block;background:var(--rust-deep);color:#fff;font:700 19px/1 'JetBrains Mono',ui-monospace,monospace;font-variant-numeric:tabular-nums;letter-spacing:.05em;padding:9px 13px;border:1px solid #5E2509}
@@ -185,7 +185,7 @@
 
   /* ---------- адаптив ---------- */
   @media (max-width:980px){
-    .grid{grid-template-columns:1fr}
+    .grid{grid-template-columns:minmax(0,1fr)}
     .col-calc{order:-1}
     .stations{grid-template-columns:repeat(2,1fr)}
     .stations::before{display:none}
@@ -195,7 +195,7 @@
     .st-dot{top:15px;left:0}
   }
   @media (max-width:640px){
-    .row2,.row3,.lead-grid{grid-template-columns:1fr}
+    .row2,.row3,.lead-grid{grid-template-columns:minmax(0,1fr)}
     .hero-num{font-size:32px}
     h1{margin-top:14px;margin-bottom:6px;font-size:28px}
     .lead{font-size:14px;margin-bottom:6px}
@@ -208,16 +208,18 @@
     .cont-plate{order:0}
     .route-head{padding:10px 14px 0}
     .stations{padding:12px 0 8px}
-    .station{padding:5px 10px 3px}
-    .st-val{font-size:14px}
+    .station{padding:6px 10px 8px}
     .st-dot{top:9px;left:10px}
-    .station .st-n,.station .st-name,.station .st-val,.station .st-note{margin-left:22px}
-    .st-n{display:inline;margin-right:5px}
-    .st-name{display:inline;margin-right:6px}
-    .st-val{display:inline-block;margin-top:2px}
+    .station .st-n{margin-left:22px}
+    .st-n{display:inline;font-size:11px;margin-right:6px;margin-top:0}
+    .st-name{display:inline-block;font-size:13px;margin-top:0;white-space:nowrap;max-width:100%}
+    .st-val{display:block;font-size:15px;margin-top:3px}
     .st-note{display:none}
     .panel{padding:14px}
     .grid{margin-top:12px}
+  }
+  @media (max-width:340px){
+    .st-name{font-size:12px}
   }
   @media (prefers-reduced-motion:reduce){
     *{transition:none!important;animation:none!important}
